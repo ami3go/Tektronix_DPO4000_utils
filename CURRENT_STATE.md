@@ -13,40 +13,27 @@ See the [README feature matrix](README.md#full-feature-status-matrix),
 [A22.1 task](docs/a22-four-channel-live-view-task.md), and
 [v0.9.0 draft release notes](docs/releases/v0.9.0.md).
 
-## Desktop architecture (introduced in v0.8.0)
+## Repository split (2026-12-18)
 
-The v0.8.0 architecture provides one desktop frontend: **DPO4000 Desk**, implemented with PySide6.
+The PySide6 desktop GUI (DPO4000 Desk) has been moved to the separate
+**[dpo4desk](https://github.com/ami3go/dpo4desk)** repository. This
+repository now contains only the reusable driver, automation, logger,
+MCP server, headless job runner, and CLI tools.
 
-The reusable `dpo4000_utils` driver owns instrument communication and behavior. The launched desktop application uses one serialized, worker-owned DPO4054/VISA session by default and completes instrument operations asynchronously through Qt callbacks. The GUI thread does not wait for scope I/O through nested `QEventLoop` calls.
+The driver must not import PySide6, own SCPI commands, implement GUI
+widgets, or reference `gui_qt` or `gui` modules. The `dpo4desk` package
+depends on `dpo4000-utils>=0.9.0rc4`.
 
-The v0.8 production entry point launches a **single shallow `QMainWindow`** from `dpo4000_utils.gui_qt.composition.window`. Scope dispatch, lazy page construction/navigation, preferences, logging, output-path handling, window chrome, and shutdown are explicit composed controller dependencies. The mature v0.7 feature implementation is isolated behind one compatibility adapter and is no longer part of the launched window's inheritance hierarchy. This keeps all existing features available while allowing legacy `*_window.py` shims to be retired incrementally without changing the production shell contract.
+## Desktop architecture (introduced in v0.8.0, moved to dpo4desk)
 
-Current desktop capabilities include:
+The v0.8.0 architecture provides one desktop frontend: **DPO4000 Desk**,
+implemented with PySide6 in the [dpo4desk](https://github.com/ami3go/dpo4desk) repository.
 
-- USB/VISA and Ethernet resource selection.
-- Persistent worker-owned connection reuse, with explicit per-operation reconnect compatibility mode.
-- Safe transport invalidation/reconnect and cooperative shutdown/cancellation.
-- Coherent staged Core → REF → BUS parameter refresh on one connection.
-- CH1..CH4 labels and full channel configuration.
-- MATH and REF1..REF4 configuration.
-- BUS1..BUS4 configuration where exposed/licensed by the connected scope.
-- Measurement management for MEAS1..MEAS8.
-- Trigger and horizontal controls.
-- Acquisition setup and run/stop/single/continuous actions.
-- PNG capture/preview and full-record CSV waveform export.
-- JSON scope setup save/restore.
-- Front-panel display/persistence/message controls.
-- Automation A1..A12, including periodic/triggered capture, waveform/measurement logging, conditional and burst workflows, retention, profiles, recovery and reports.
-- Logger modes for waveform, measurements, decoded-BUS capability-gated input, and synchronized mixed records, with buffered/rotated output, recovery, health and reports.
-- Streaming DPO4LOG inspection/conversion.
-- Dedicated large CH1–CH4 Live View with complete sequential waveform groups,
-  visible timing/skew, bounded rendering, and retained Preview state.
-- Persistent output naming and connection preferences.
+The reusable `dpo4000_utils` driver owns instrument communication and behavior.
+The launched desktop application uses one serialized, worker-owned DPO4054/VISA
+session by default and completes instrument operations asynchronously through
+Qt callbacks.
 
 Decoded BUS transaction extraction remains explicitly capability-gated until a programmer-manual command path is qualified on real DPO4000 hardware. BUS configuration support does not imply decoded transaction export support.
 
 Release builds use `constraints-release.txt` and publish the resolved Python dependency set with their artifacts so a shipped binary has an auditable build environment.
-
-The former Tk frontend, its console entry point, archived Tk snapshots, and Tk-specific tests have been removed.
-
-The legacy PySide6 inheritance modules remain compatibility implementation shims in v0.8. They are not the production launch class and architecture CI prevents them from returning to the production MRO.

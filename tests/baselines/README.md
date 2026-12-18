@@ -12,11 +12,7 @@ duplicated as new golden files:
 - Boundary/enum matrix, exact-SCPI-contract, and fake-instrument error/timeout tests
   (plan levels L0-L2) — e.g. `tests/test_control.py`, `tests/test_bus.py`,
   `tests/test_reference.py`.
-- GUI contract snapshot (plan §3.5) — `tests/test_gui_qt_metadata.py`,
-  `tests/test_gui_qt_channel_config_metadata.py`, `tests/test_gui_qt_status_bar_metadata.py`,
-  `tests/test_gui_qt_collapsible_metadata.py`, `tests/test_gui_qt_composition_architecture.py`,
-  and related `_metadata`/`_architecture` test modules — these already do Qt object/property
-  inspection, not pixel screenshots.
+- GUI contract snapshot (plan §3.5) — moved to the [dpo4desk](https://github.com/ami3go/dpo4desk) repository along with the rest of the PySide6 GUI.
 - Automation A1-A12 and Logger functional behavior — `tests/test_automation_*.py`,
   `tests/test_logger_*.py` — software orchestration tests against fake VISA; a hardware
   snapshot adds nothing here.

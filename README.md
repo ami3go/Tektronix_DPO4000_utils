@@ -1,28 +1,26 @@
-# dpo4000-utils / DPO4000 Desk
+# dpo4000-utils
 
-`dpo4000-utils` is a Python driver, automation, test-sequencing, and scientific-data toolkit for Tektronix DPO4000-family oscilloscopes, developed around the DPO4054.
+`dpo4000-utils` is a Python driver, automation, test-sequencing, scientific-data toolkit,
+and headless job runner for Tektronix DPO4000-family oscilloscopes, developed around the DPO4054.
 
-**DPO4000 Desk** is the project's single desktop GUI. It is implemented with **PySide6** and acts as a presentation/orchestration layer over the public `dpo4000_utils` driver API.
+**DPO4000 Desk**, the project's PySide6 desktop GUI, lives in the separate
+[dpo4desk](https://github.com/ami3go/dpo4desk) repository and depends on this package.
 
 ## Architecture
 
 ```text
-PySide6 DPO4000 Desk
-        |
-        +-- composition controllers / serialized scope worker
-        +-- A15 RecipeSequencer
-        +-- A16 RuleEngine (local, no instrument I/O)
-        +-- A21 Scientific Export (NPZ / DPOZ)
-        +-- A22.1 Four-Channel Live View (one-in-flight, latest-group)
-        |
-        v
-DPO4054 / DPO4000Scope public API
-        |
-        v
-PyVISA / VISA backend / oscilloscope
+dpo4desk (PySide6 GUI)  /  dpo4000-job (headless)  /  dpo4000-log (CLI)  /  dpo4000-mcp
+        |                            |                        |                    |
+        +----------------------------+------------------------+--------------------+
+                                     |
+                          DPO4054 / DPO4000Scope public API
+                                     |
+                              PyVISA / VISA backend / oscilloscope
 ```
 
-The GUI must not own SCPI commands, access the raw `scope.scope` VISA handle, parse hardcopy payloads, or implement waveform/settings transfer logic. Instrument behavior belongs in the reusable driver API. A15 recipes execute validated public driver calls inside the existing serialized worker and cannot take over the VISA/session lifecycle or submit arbitrary SCPI. A16 rules are evaluated locally after recipe completion. A21 consumes public `WaveformData` objects and owns only scientific file serialization/import; it performs no VISA/SCPI operations itself.
+The driver owns all instrument behavior. GUI and headless consumers must use the public API:
+they must not own SCPI commands, access the raw `scope.scope` VISA handle, parse hardcopy
+payloads, or implement waveform/settings transfer logic.
 
 See `docs/architecture.md`, `docs/a15-recipe-sequencer-plan.md`, `docs/a16-pass-fail-rules.md`, and `docs/a21-scientific-export.md`.
 
@@ -30,19 +28,14 @@ See `docs/architecture.md`, `docs/a15-recipe-sequencer-plan.md`, `docs/a16-pass-
 
 ## Features
 
-- PySide6 desktop application with Connection, Channels, Measurement, Trigger, Acquisition, Automation, Recipe, Logger, File, Display, Log, and Live pages.
-- USB/VISA and Ethernet VISA resources with a worker-owned retained session option.
+- USB/VISA and Ethernet VISA resources with a connection/session management.
 - Advanced A-trigger configuration, verified time holdoff, and Sequence/B-trigger controls.
-- A15 Test Recipe / Sequencer with versioned JSON recipes, validation, public-driver call steps, deterministic Delay steps, pause/resume/cancel, bounded retry/backoff, live step status, and timing results.
-- A16 Pass/Fail Rule Engine with versioned JSON rule sets, `PASS` / `FAIL` / `INVALID`, numeric/range/delta operators, AND/OR/NOT rule trees, recipe-result inputs, and Desk rule-result presentation.
-- A22.1 Four-Channel Live View: a large central scope-style canvas with selectable
-  CH1–CH4 traces, atomic sequential waveform groups, bounded 1k–1M transfers,
-  spike-preserving rendering, explicit skew/timing metrics, and one in-flight scope
-  call. This is not lossless or simultaneous ADC streaming.
-- A21 Scientific Export with lossless NumPy `.npz` and portable `.dpoz` archives, exact raw/preamble round-trip import, atomic file replacement, throughput metrics, and a File-page Desk panel.
-- Automation and Logger workflows for unattended capture/logging with recovery, limits, retention, and run reporting.
-- PNG screen capture with preview and clipboard copy.
-- Enabled-channel waveform export to CSV.
+- A15 Test Recipe / Sequencer with versioned JSON recipes, validation, public-driver call steps, deterministic Delay steps, pause/resume/cancel, bounded retry/backoff.
+- A16 Pass/Fail Rule Engine with versioned JSON rule sets, `PASS` / `FAIL` / `INVALID`, numeric/range/delta operators, AND/OR/NOT rule trees.
+- A21 Scientific Export with lossless NumPy `.npz` and portable `.dpoz` archives, exact raw/preamble round-trip import.
+- Automation and Logger subsystems for unattended capture/logging with recovery, limits, retention, and run reporting.
+- PNG screen capture through public `hardcopy` API.
+- Enabled-channel waveform acquisition and CSV export.
 - Scope setup save/restore through JSON.
 - CH1..CH4 labels and full channel configuration.
 - MATH waveform configuration.
@@ -51,7 +44,9 @@ See `docs/architecture.md`, `docs/a15-recipe-sequencer-plan.md`, `docs/a16-pass-
 - Acquisition mode, averaging, and record-length controls.
 - Front-panel display intensity, persistence, and message controls.
 - Full real-hardware public API qualification with Markdown/HTML/JSON evidence reports.
-- Windows/Linux PyInstaller build and release helpers.
+- MCP server for headless/remote instrument access.
+- Headless job runner (`dpo4000-job`) for scripted/CI workflows.
+- Logger CLI (`dpo4000-log`) for DPO4LOG streaming inspection/conversion.
 
 ## Full feature status matrix
 
@@ -104,28 +99,6 @@ See `docs/architecture.md`, `docs/a15-recipe-sequencer-plan.md`, `docs/a16-pass-
 | D30 | Staged refresh | Implemented | Core → REF → BUS with optional-feature isolation |
 
 See [waveform API](docs/waveform-acquisition.md), [usage](docs/usage.md), and [driver implementation](dpo4000_utils/).
-
-### DPO4000 Desk GUI
-
-| Page / capability | Status | Delivered behavior |
-|---|---|---|
-| Connection | Implemented | Discovery, VISA connection, IDN, preferences |
-| Channels | Implemented | CH1–CH4, MATH, REF and BUS setup |
-| Measurement | Implemented | MEAS1–MEAS8 management and A20 trends |
-| Trigger | Implemented | Basic and software-validated advanced A/B triggers; final live DPO4054 HIL pending |
-| Acquisition | Implemented | Mode, record length, Run/Stop/Single |
-| Automation | Implemented | Scheduled, triggered and conditional jobs |
-| Recipe | Implemented | A15 sequencing and A16 rule evaluation |
-| Logger | Implemented | Repeated-record logging, storage and health |
-| File | Implemented | PNG, CSV, JSON and A21 scientific export |
-| Display | Implemented | Front-panel controls |
-| Log | Implemented | Application diagnostic output |
-| Asynchronous worker | Implemented | Serialized scope calls off the Qt event loop |
-| Lazy GUI page construction | Implemented | Composed window and page controllers |
-| Connection/output preferences | Implemented | Persistent settings |
-| Keyboard shortcuts | Implemented | Capture, acquisition and navigation |
-| A22.1 four-channel Live View | Implemented | Dedicated Live page and large central CH1–CH4 canvas; exact-head four-channel USB/TCPIP HIL and release soak pending |
-| Remaining legacy GUI extraction | Planned | Incremental migration of compatibility implementation shims |
 
 ### Automation A1–A12
 
@@ -322,56 +295,21 @@ Driver/API only:
 python -m pip install -e .
 ```
 
-Driver plus scientific NPZ support without the GUI:
+Driver plus scientific NPZ support:
 
 ```bash
 python -m pip install -e .[scientific]
 ```
 
-Driver plus DPO4000 Desk (includes scientific NPZ support):
+Development environment:
 
 ```bash
-python -m pip install -e .[pyside6]
-```
-
-Development environment with the desktop GUI:
-
-```bash
-python -m pip install -e .[dev,pyside6]
+python -m pip install -e .[dev]
 ```
 
 Real instrument communication also requires a VISA runtime/backend such as NI-VISA, TekVISA, Keysight VISA, or another backend supported by PyVISA.
 
-## Run DPO4000 Desk
-
-```bash
-dpo4000-desk
-```
-
-Or directly from a repository checkout:
-
-```bash
-python -m dpo4000_utils.gui_qt.runner
-```
-
-Useful shortcuts:
-
-```text
-F5              Capture preview
-Ctrl+C          Copy preview after focusing the preview
-Ctrl+S          Save PNG
-Ctrl+Shift+S    Save CSV
-F6              Run acquisition
-F7              Stop acquisition
-F8              Single acquisition
-Ctrl+L          Focus VISA resource field
-Ctrl+1..6       Connection through Automation pages
-Ctrl+Shift+6    Recipe page
-Ctrl+7          Logger page
-Ctrl+8          File page
-Ctrl+9          Display page
-Ctrl+0          Log page
-```
+For the desktop GUI, see [dpo4desk](https://github.com/ami3go/dpo4desk).
 
 ## A15 recipe example
 
@@ -621,12 +559,15 @@ See `docs/hardware-verification.md` for safety profiles, complete bench commands
 
 ```text
 dpo4000_utils/               reusable scope driver/API, recipe/rule engines, scientific exporter
-dpo4000_utils/gui_qt/        PySide6 DPO4000 Desk application
- dpo4000_utils/gui/          framework-neutral GUI support helpers/assets
-examples/                    driver/API, recipe, and rule examples
+ dpo4000_utils/automation/   unattended capture and logging engine
+ dpo4000_utils/logger/       streaming record logger with DPO4LOG CLI
+ dpo4000_utils/mcp_server/   headless MCP instrument server
+examples/                    driver/API, recipe, rule, and scientific examples
 scripts/                     build, benchmark, baseline, packaging, and hardware-verification helpers
 docs/                        documentation and GitHub Pages
-tests/                       API, architecture, GUI, recipe, rule, export, and hardware tests
+tests/                       API, recipe, rule, export, and hardware tests
 ```
+
+The PySide6 desktop GUI lives in the separate [dpo4desk](https://github.com/ami3go/dpo4desk) repository.
 
 The former Tk frontend and its archived snapshots were removed in v0.4.0. `dpo4000-desk` is the only desktop application command.

@@ -267,7 +267,7 @@ class AutomationLoggerHilRunner:
 
     def _write_environment_snapshot(self) -> None:
         packages = {}
-        for name in ("dpo4000-utils", "pyvisa", "Pillow", "PySide6"):
+        for name in ("dpo4000-utils", "pyvisa", "Pillow"):
             try:
                 packages[name] = metadata.version(name)
             except metadata.PackageNotFoundError:

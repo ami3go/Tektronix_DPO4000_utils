@@ -2,7 +2,7 @@
 
 Describe the *technical* change, affected public interfaces, changed files, user-visible behavior, dependencies, and compatibility implications. Reference issue(s).
 
-- **Change class(es):** DOC / DEP / DRV / GUI / A22 / A15-A21 / A25 / AUT-LOG / MCP / CI-SEC / REL
+- **Change class(es):** DOC / DEP / DRV / A22 / A15-A21 / A25 / AUT-LOG / MCP / CI-SEC / REL
 - **Exact head SHA (40 hex):** TODO
 - **Physical instrument behavior changed?** yes / no; explain.
 - **Physical HIL required to support this PR's claims?** yes / no; explain.
@@ -13,10 +13,10 @@ Follow [global CI and PR-closure runbook](https://github.com/ami3go/Tektronix_DP
 
 - [ ] Ruff + Python 3.10/3.11/3.12/3.13 Linux complete
 - [ ] Python 3.12 Windows complete
-- [ ] PySide6 offscreen GUI and offline R0/benchmark suite complete
+- [ ] Offline R0/benchmark suite complete
 - [ ] CodeQL Python complete, findings reviewed
 - [ ] Strict read-only offline safety tests complete
-- [ ] Conditional build: Windows ZIP + Linux binary/DEB/AppImage/Flatpak startup, SBOM/checksums (or N/A with reason)
+- [ ] Conditional build: SBOM/checksums (or N/A with reason)
 - [ ] Conditional A22 hosted / MCP offline / targeted A15-A25/Automation/Logger tests (or N/A with reason)
 - [ ] Artifacts/JUnit/raw benchmark results and final SHA linked; no stale runs
 - [ ] No unexpected skip, missing required test, unexplained warning or unresolved high-severity review finding

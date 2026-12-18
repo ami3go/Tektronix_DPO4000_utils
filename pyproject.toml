@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dpo4000-utils"
 version = "0.9.0rc4"
-description = "Python driver and PySide6 DPO4000 Desk GUI for Tektronix DPO4000/DPO4054 oscilloscopes"
+description = "Python driver for Tektronix DPO4000/DPO4054 oscilloscopes"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["pyvisa", "pillow"]
@@ -14,11 +14,9 @@ dependencies = ["pyvisa", "pillow"]
 dev = ["pytest", "ruff", "numpy>=2.2,<2.3", "tomli>=2; python_version < '3.11'"]
 build = ["pyinstaller"]
 scientific = ["numpy>=2.2,<2.3"]
-pyside6 = ["PySide6>=6.7", "numpy>=2.2,<2.3"]
 mcp = ["mcp>=2.2,<3"]
 
 [project.scripts]
-dpo4000-desk = "dpo4000_utils.gui_qt.runner:main"
 dpo4000-job = "dpo4000_utils.job_runner:main"
 dpo4000-log = "dpo4000_utils.logger.log_cli:main"
 dpo4000-mcp = "dpo4000_utils.mcp_server.cli:main"
@@ -29,10 +27,6 @@ py-modules = ["tektronix_utils"]
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["dpo4000_utils*"]
-
-[tool.setuptools.package-data]
-"dpo4000_utils.gui" = ["*.ico", "*.png"]
-"dpo4000_utils.gui_qt" = ["*.qss"]
 
 [tool.pytest.ini_options]
 markers = ["hardware: tests that require a connected Tektronix DPO4000-family oscilloscope"]

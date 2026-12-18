@@ -1,0 +1,1 @@
+"""DPO4000 Desk — PySide6 desktop GUI for Tektronix DPO4000-family oscilloscopes."""
