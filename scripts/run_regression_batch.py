@@ -22,7 +22,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIR = Path("hardware_verification_reports") / "r0_probe_comp"
 EXTRA_REGRESSION_TESTS = (
     Path("tests/test_hardware_regression.py"),
-    Path("tests/test_persistent_scope_stress.py"),
     Path("tests/test_logger_stress.py"),
 )
 

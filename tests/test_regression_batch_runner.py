@@ -21,12 +21,15 @@ def test_discovery_includes_all_named_regression_files_and_stress_suites() -> No
 
     assert "test_regression_functional_snapshot.py" in names
     assert "test_regression_boundary_matrix.py" in names
-    assert "test_regression_fake_io_latency.py" in names
-    assert "test_regression_fault_latency.py" in names
-    assert "test_regression_gui_responsiveness.py" in names
+    assert "test_regression_backpressure.py" in names
+    assert "test_regression_metrics.py" in names
+    assert "test_regression_timing_semantics.py" in names
     assert "test_hardware_regression.py" in names
-    assert "test_persistent_scope_stress.py" in names
     assert "test_logger_stress.py" in names
+    assert "test_regression_fake_io_latency.py" not in names
+    assert "test_regression_fault_latency.py" not in names
+    assert "test_regression_gui_responsiveness.py" not in names
+    assert "test_persistent_scope_stress.py" not in names
     assert all(path.is_file() for path in paths)
 
 

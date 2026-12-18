@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from test_a22_offline_scope_behaviour import Driver, ScriptedScope
+from _a22_scope_helpers import Driver, ScriptedScope
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
