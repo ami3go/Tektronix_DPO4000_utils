@@ -1,1 +1,0 @@
-"""DPO4000 Desk PySide6 GUI package."""
