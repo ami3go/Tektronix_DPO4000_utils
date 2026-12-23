@@ -25,7 +25,6 @@ Copy this entire record into the **final PR comment**, complete every field, and
 | Python Linux 3.12 | yes | | | | | | |
 | Python Linux 3.13 | yes | | | | | | |
 | Python Windows 3.12 | yes | | | | | | |
-| PySide6 offscreen | yes | | | | | | |
 | Offline R0/synthetic benchmarks | yes | | | | | | |
 | CodeQL Python | yes | | | | | | |
 | Read-only guard offline | yes | | | | | | |

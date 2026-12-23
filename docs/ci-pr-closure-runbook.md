@@ -24,7 +24,7 @@ Every PR must identify one or more classes; apply the **union** of their checks.
 | **DOC** Docs / template only | CORE, link/command review, runbook-inventory contract; Pages deploy **after merge** if path triggers | No HIL unless the docs change is itself a qualification claim |
 | **DEP** Dependencies / Python / packaging | CORE, pinned-environment resolution, Windows/Linux build and startup/integrity checks | Explain compatibility/version and licensing/security changes; HIL only if instrument behavior is affected |
 | **DRV** SCPI/transport/driver/control/waveform | CORE, driver regression + fault/timeouts/restore/SCPI boundary tests | Applicable read-only or reversible **physical** verification for behavior-qualifying changes; exact USB/TCPIP cases when claimed |
-| **GUI** Qt/worker/Desk | CORE, offscreen PySide6, worker/session concurrency, package startup | Physical validation if hardware behavior/real-time responsiveness changes |
+| **GUI** Qt/worker/Desk (DPO4Desk repo; driver-side boundary only here) | CORE, worker/session concurrency | Physical validation if hardware behavior/real-time responsiveness changes |
 | **A22** Live streaming | CORE, `a22-hosted-temp` when changed paths match + `tests/test_a22_*.py`, synthetic benchmark | Authorized A22 HIL **both USB and TCPIP** for hardware/FPS/skew/restoration claims; required record sizes, no silent 1M SKIP |
 | **A15/A16/A18/A20/A21** Recipes/rules/evidence/scientific/trend | CORE, focused feature tests + fail-closed/schema/atomicity checks, relevant synthetic benchmarks | Relevant physical A15/A16/A20/trace evidence only when qualifying physical behavior |
 | **A25** Headless CLI | CORE, A25 CLI validation/exit-code/cancellation tests and benchmark | Manually authorized A25 HIL for claims about actual DPO4054 operation and second-session cleanup |
@@ -41,7 +41,7 @@ The following paths, triggers, jobs and evidence are taken from the repository w
 
 | Workflow | Trigger | Target / required results | Evidence |
 |---|---|---|---|
-| `.github/workflows/tests.yml` | PR to main; push main | Ruff; core Python 3.10, 3.11, 3.12, 3.13 on Linux; 3.12 Windows; offscreen PySide6; offline R0 regression + A18/A20/A21/A25/A22 benchmarks; A25 validate-only CLI | Actions run/job conclusions, `ci-evidence/` benchmark artifact, A22 synthetic JSON, A25 validated report in logs |
+| `.github/workflows/tests.yml` | PR to main; push main | Ruff; core Python 3.10, 3.11, 3.12, 3.13 on Linux; 3.12 Windows; offline R0 regression + A18/A20/A21/A25/A22 benchmarks; A25 validate-only CLI | Actions run/job conclusions, `ci-evidence/` benchmark artifact, A22 synthetic JSON, A25 validated report in logs |
 | `.github/workflows/codeql.yml` | PR to main; push main; Monday schedule | CodeQL Python `security-extended` complete, no newly unreviewed alert | Job URL, category, security alert adjudication |
 | `.github/workflows/read-only-offline-tests.yml` | PR to main; selected branch push | Strict read-only guard, preconfigured waveform, P0 qualification-guard unit tests; Ruff | `dpo4054-strict-readonly-offline` artifact (`readonly_offline_junit.xml`) |
 | `.github/workflows/build-gui-executables.yml` | PR with selected paths; main release-note path; tags; manual | Windows ZIP + packaged startup; Linux binary, DEB, AppImage, Flatpak startup; integrity checks/SBOM/SHA256 | `DPO4000Desk-windows`, `DPO4000Desk-linux-packages`, `DPO4000Desk-integrity`; inspect `Release integrity` job |
@@ -68,7 +68,7 @@ git switch --detach "$FINAL_PR_HEAD_SHA"
 git status --short
 git rev-parse HEAD
 python --version
-python -m pip install -e '.[dev,pyside6]'
+python -m pip install -e '.[dev]'
 python -m ruff check dpo4000_utils tests scripts tektronix_utils.py
 QT_QPA_PLATFORM=offscreen python -m pytest -q
 python scripts/run_regression_batch.py --hardware skip --all-tests --summary ci-evidence/r0-regression.json

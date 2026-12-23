@@ -233,7 +233,7 @@ The table below describes **test infrastructure** and **release evidence** separ
 
 | Capability / gate | Status | Notes |
 |---|---|---|
-| Python unit and PySide6 regression | Implemented | Hosted CI suite, GUI tests |
+| Python unit regression | Implemented | Hosted CI suite (GUI tests live in DPO4Desk) |
 | SCPI contract, fault-injection and security tests | Implemented | Deterministic software tests |
 | R0-F functional comparison | Implemented | Baseline tooling and tests |
 | R0-T timing/performance comparison | Implemented | Tools available; final hardware comparison pending |
@@ -477,11 +477,11 @@ python -m pip install -e .[dev]
 pytest -q
 ```
 
-Full desktop test environment:
+Full test environment:
 
 ```bash
-python -m pip install -e .[dev,pyside6]
-QT_QPA_PLATFORM=offscreen pytest -q
+python -m pip install -e .[dev]
+pytest -q
 ```
 
 Focused hardware pytest tests remain opt-in:
@@ -570,4 +570,4 @@ tests/                       API, recipe, rule, export, and hardware tests
 
 The PySide6 desktop GUI lives in the separate [dpo4desk](https://github.com/ami3go/dpo4desk) repository.
 
-The former Tk frontend and its archived snapshots were removed in v0.4.0. `dpo4000-desk` is the only desktop application command.
+The former Tk frontend and its archived snapshots were removed in v0.4.0. The `dpo4000-desk` command is provided by DPO4Desk, not by this package.

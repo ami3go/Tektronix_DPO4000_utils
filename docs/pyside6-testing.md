@@ -1,5 +1,7 @@
 # DPO4000 Desk testing notes
 
+> **Moved:** GUI testing now lives in the separate [DPO4Desk](https://github.com/ami3go/DPO4Desk) repository (GUI split, commit 83446e9). This page is kept as historical reference for the pre-split layout and is not maintained here.
+
 DPO4000 Desk is the modern desktop application built on top of the `dpo4000-utils` Python driver.
 
 The stable Tkinter GUI remains available with:

@@ -75,14 +75,14 @@
       </article>
       <article class="card">
         <h3>Executable builds</h3>
-        <p>PyInstaller helper scripts and GitHub Actions workflow produce DPO4000 Desk Windows and Linux artifacts without requiring hardware during packaging.</p>
+        <p>The DPO4000 Desk GUI and its packaging live in the separate DPO4Desk repository.</p>
       </article>
     </section>
 
     <section>
       <h2>Quick start</h2>
-      <pre><code>python -m pip install -e .[pyside6]
-dpo4000-desk</code></pre>
+      <pre><code>python -m pip install -e .[dev]
+pytest -q</code></pre>
       <p>For real instrument communication, install a VISA runtime/backend such as NI-VISA, TekVISA, Keysight VISA, or a compatible PyVISA backend.</p>
     </section>
 
