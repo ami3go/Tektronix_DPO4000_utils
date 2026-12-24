@@ -3,12 +3,12 @@
 # Library metadata remains intentionally range-based for downstream consumers;
 # release workflows install with this constraints file to freeze the build inputs.
 
-pip==26.3
+pip==26.3.1
 PyVISA==1.16.2
 Pillow==12.3.0
 NumPy==2.2.6
 pytest==9.2.0
-ruff==0.17.6
+ruff==0.17.8
 pyinstaller==6.22.3
 setuptools==84.2.1
 wheel==0.48.0
