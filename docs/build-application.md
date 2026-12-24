@@ -1,6 +1,6 @@
 # Build DPO4000 Desk
 
-> **Moved:** GUI executable building now lives in the separate [DPO4Desk](https://github.com/ami3go/DPO4Desk) repository (GUI split, commit 83446e9). This page is kept as historical reference for the pre-split layout and is not maintained here.
+> **Moved:** GUI executable building now lives in the separate [DPO4Desk](https://github.com/ami3go/DPO4Desk) repository (GUI split, commit 83446e9). This page is kept as historical reference for the pre-split layout and is not maintained here. `scripts/package_linux_release.sh` was removed from this repo.
 
 This guide builds the current DPO4000 Desk desktop application entry point:
 

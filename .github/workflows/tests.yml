@@ -151,3 +151,81 @@ jobs:
           name: a22-hosted-synthetic-benchmark
           path: a22-synthetic-benchmark.json
           if-no-files-found: warn
+
+  package_linux:
+    name: Package wheel/sdist (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist
+          python -m twine check dist/*
+
+      - name: Install wheel in a clean venv and smoke test (no VISA hardware)
+        shell: bash
+        run: python scripts/smoke_installed_wheel.py dist/*.whl
+
+      - name: Record SHA-256 checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: package_linux-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  package_windows:
+    name: Package wheel/sdist (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist
+          python -m twine check dist/*
+
+      - name: Install wheel in a clean venv and smoke test (no VISA hardware)
+        shell: bash
+        run: python scripts/smoke_installed_wheel.py dist/*.whl
+
+      - name: Record SHA-256 checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: package_windows-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
