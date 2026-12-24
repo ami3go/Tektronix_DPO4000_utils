@@ -1,5 +1,7 @@
 # Build DPO4000 Desk executables
 
+> **Moved:** GUI executable building now lives in the separate [DPO4Desk](https://github.com/ami3go/DPO4Desk) repository (GUI split, commit 83446e9). This page is kept as historical reference for the pre-split layout and is not maintained here.
+
 The desktop package target is:
 
 ```text

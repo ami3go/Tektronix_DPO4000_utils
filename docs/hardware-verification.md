@@ -5,7 +5,7 @@ DPO4000 Utils **v0.7.0** includes two complementary bench qualification paths fo
 1. the public-API verifier (`scripts/run_hardware_verification.py`), and
 2. the long-duration read-only soak runner (`scripts/run_hardware_soak.py`).
 
-These are intentionally separate from normal unit/GUI CI. Hosted CI verifies parsers, state machines, public-driver boundaries, Python 3.10–3.13 compatibility and PySide6 behavior without claiming access to physical hardware.
+These are intentionally separate from normal unit/GUI CI. Hosted CI verifies parsers, state machines, public-driver boundaries, Python 3.10–3.13 compatibility without claiming access to physical hardware.
 
 ## Public API verification profiles
 
@@ -40,7 +40,7 @@ python -m pip install -e .[dev]
 For a release-reproducible environment use the checked-in constraints:
 
 ```bash
-python -m pip install -c constraints-release.txt -e .[dev,pyside6]
+python -m pip install -c constraints-release.txt -e .[dev]
 ```
 
 Confirm resource discovery if needed:

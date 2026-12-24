@@ -1,5 +1,7 @@
 # Architecture: composed PySide6 frontend, driver-owned instrument behavior
 
+> **Moved:** The PySide6 frontend described below (`dpo4000_utils.gui_qt`, `tests/test_gui_*`) now lives in the separate [DPO4Desk](https://github.com/ami3go/DPO4Desk) repository (GUI split, commit 83446e9). This page is kept as historical reference for the pre-split layout and is not maintained here.
+
 As of **v0.8.0**, DPO4000 Desk is the only desktop frontend and is implemented with PySide6.
 
 ```text

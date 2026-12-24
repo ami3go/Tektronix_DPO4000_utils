@@ -2,12 +2,7 @@
 
 ## Desktop GUI
 
-Install the package in editable mode, then start DPO4000 Desk:
-
-```bash
-pip install -e .[pyside6]
-dpo4000-desk
-```
+The desktop GUI (DPO4000 Desk) lives in the separate [DPO4Desk](https://github.com/ami3go/DPO4Desk) repository; follow its README to install it. This package provides the driver it uses.
 
 The GUI opens VISA only during an operation and closes it afterwards. This is intentional so other software can access the oscilloscope while the GUI is idle.
 
