@@ -58,11 +58,11 @@ class AutomationStatistics:
 
 
 class PeriodicImageController:
-    """Qt-independent A1 state machine.
+    """GUI-independent A1 state machine.
 
-    The GUI owns the actual timer. This class owns run state, event sequencing,
+    The caller owns the actual timer. This class owns run state, event sequencing,
     overlap rejection and stale-completion protection so those rules can be unit
-    tested without PySide6.
+    tested without any GUI toolkit.
     """
 
     def __init__(self) -> None:
