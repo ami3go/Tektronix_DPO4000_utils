@@ -229,3 +229,46 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
+
+  release_integrity:
+    name: Release integrity
+    needs:
+      - package_linux
+      - package_windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: package_*-dist
+          path: release-assets
+
+      - name: Verify checksums, metadata, release notes and combined manifest
+        run: python scripts/check_release_integrity.py release-assets --manifest-out release-integrity/SHA256SUMS
+
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: release-assets
+          format: spdx-json
+          output-file: release-integrity/dpo4000-utils.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Upload release integrity metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: release_integrity
+          path: release-integrity/
+          if-no-files-found: error
+          retention-days: 30
