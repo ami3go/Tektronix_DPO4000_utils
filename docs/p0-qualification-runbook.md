@@ -74,7 +74,7 @@ Commands shown below deliberately use an operator-supplied
 `DPO4000_RESOURCE`; do not substitute an unverified address.
 
 ```bash
-python -m pip install -c constraints-release.txt -e '.[dev,pyside6]'
+python -m pip install -c constraints-release.txt -e '.[dev]'
 python -m ruff check .
 QT_QPA_PLATFORM=offscreen python -m pytest -q tests
 python scripts/run_regression_batch.py --all-tests
@@ -246,7 +246,7 @@ for incomplete qualification. Missing evidence is **BLOCKED**, not PASS.
 The input manifest contract requires:
 
 - `software/ci.json`: schema version 1 and exact commit. Each required
-  Python 3.10–3.13, Ruff, PySide6, CodeQL and Windows/Linux packaging job
+  Python 3.10–3.13, Ruff, CodeQL and Windows/Linux packaging job
   must carry `status: "PASS"`, `commit_sha` equal to the qualified 40-digit
   SHA, and an exact repository GitHub Actions `url` such as
   `https://github.com/ami3go/Tektronix_DPO4000_utils/actions/runs/123456`.
