@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import re
 import sys
 import tarfile
 from email.parser import Parser
@@ -45,6 +46,9 @@ def _sha256(path: Path) -> str:
     return _CHECKSUMS._sha256(path)
 
 
+_SUMS_LINE = re.compile(r"^([0-9a-fA-F]{64}) [ *](.+)$")  # text "  name" or binary " *name"
+
+
 def _normalise(name: str) -> str:
     return name.lower().replace("-", "_").replace(".", "_")
 
@@ -59,7 +63,11 @@ def verify_recorded_sums(dist: Path) -> list[str]:
         for line in sums.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
-            digest, _, name = line.partition("  ")
+            match = _SUMS_LINE.match(line.rstrip("\r"))
+            if match is None:
+                problems.append(f"{sums}: malformed checksum line: {line!r}")
+                continue
+            digest, name = match.group(1).lower(), match.group(2)
             target = (sums.parent / name).resolve()
             if not target.is_relative_to(sums.parent.resolve()):
                 problems.append(f"{sums}: path escapes manifest directory: {name}")

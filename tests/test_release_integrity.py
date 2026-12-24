@@ -108,3 +108,20 @@ def test_missing_dist_directory_fails(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", ["dpo4000-utils", "DPO4000.Utils", "dpo4000_utils"])
 def test_name_normalisation(name: str) -> None:
     assert MODULE._normalise(name) == "dpo4000_utils"
+
+
+def test_binary_mode_and_crlf_checksum_lines_are_accepted(tmp_path: Path) -> None:
+    """Git Bash sha256sum on Windows writes 'hash *name' lines."""
+    repo, dist = _make_repo(tmp_path), _make_dist(tmp_path)
+    lines = (dist / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    converted = [line.replace("  ", " *", 1) for line in lines]
+    (dist / "SHA256SUMS").write_bytes(("\r\n".join(converted) + "\r\n").encode())
+    assert _run(tmp_path, repo, dist) == 0
+
+
+def test_malformed_checksum_line_fails(tmp_path: Path, capsys) -> None:
+    repo, dist = _make_repo(tmp_path), _make_dist(tmp_path)
+    with (dist / "SHA256SUMS").open("a", encoding="utf-8") as handle:
+        handle.write("not-a-checksum-line\n")
+    assert _run(tmp_path, repo, dist) == 1
+    assert "malformed checksum line" in capsys.readouterr().out
