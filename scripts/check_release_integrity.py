@@ -120,6 +120,7 @@ def check_metadata(dist: Path, repo: Path) -> tuple[list[str], str | None]:
 
 
 def write_and_verify_manifest(dist: Path, output: Path) -> list[str]:
+    dist = dist.resolve()
     if output.resolve().is_relative_to(dist.resolve()):
         return ["manifest output must be outside the distribution directory"]
     staging = output.parent

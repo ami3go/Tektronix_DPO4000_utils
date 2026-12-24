@@ -125,3 +125,11 @@ def test_malformed_checksum_line_fails(tmp_path: Path, capsys) -> None:
         handle.write("not-a-checksum-line\n")
     assert _run(tmp_path, repo, dist) == 1
     assert "malformed checksum line" in capsys.readouterr().out
+
+
+def test_relative_paths_as_used_by_ci(tmp_path: Path, monkeypatch) -> None:
+    repo, dist = _make_repo(tmp_path), _make_dist(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert MODULE.main([dist.name, "--repo", str(repo),
+                        "--manifest-out", "release-integrity/SHA256SUMS"]) == 0
+    assert (tmp_path / "release-integrity" / "SHA256SUMS").is_file()
