@@ -555,6 +555,10 @@ Each run generates Markdown, HTML, and JSON verification reports plus setup/scre
 
 See `docs/hardware-verification.md` for safety profiles, complete bench commands, exit-code semantics, waveform-size qualification, REF-overwrite handling, and self-hosted GitHub Actions usage.
 
+## License
+
+GPL-3.0-only. Copyright (C) 2026 Aleksandr Chasnyk. See [LICENSE](LICENSE).
+
 ## Repository layout
 
 ```text
