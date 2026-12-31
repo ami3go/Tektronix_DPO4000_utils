@@ -31,12 +31,16 @@ def _make_repo(tmp_path: Path, version: str = "1.2.3", notes: bool = True) -> Pa
     return repo
 
 
-def _make_dist(tmp_path: Path, version: str = "1.2.3", sums: bool = True) -> Path:
+def _make_dist(
+    tmp_path: Path, version: str = "1.2.3", sums: bool = True, license_file: bool = True
+) -> Path:
     dist = tmp_path / "dist"
     dist.mkdir()
     meta = META.format(name="dpo4000_utils", version=version).encode()
     with ZipFile(dist / f"dpo4000_utils-{version}-py3-none-any.whl", "w") as archive:
         archive.writestr(f"dpo4000_utils-{version}.dist-info/METADATA", meta)
+        if license_file:
+            archive.writestr(f"dpo4000_utils-{version}.dist-info/licenses/LICENSE", b"GPL")
     with tarfile.open(dist / f"dpo4000_utils-{version}.tar.gz", "w:gz") as archive:
         info = tarfile.TarInfo(f"dpo4000_utils-{version}/PKG-INFO")
         info.size = len(meta)
@@ -133,3 +137,9 @@ def test_relative_paths_as_used_by_ci(tmp_path: Path, monkeypatch) -> None:
     assert MODULE.main([dist.name, "--repo", str(repo),
                         "--manifest-out", "release-integrity/SHA256SUMS"]) == 0
     assert (tmp_path / "release-integrity" / "SHA256SUMS").is_file()
+
+
+def test_wheel_without_license_file_fails(tmp_path: Path, capsys) -> None:
+    repo = _make_repo(tmp_path)
+    assert _run(tmp_path, repo, _make_dist(tmp_path, license_file=False)) == 1
+    assert "LICENSE file is not packaged" in capsys.readouterr().out

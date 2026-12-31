@@ -7,6 +7,7 @@ Verifies, without any network or VISA access:
 * every ``SHA256SUMS`` recorded next to them at build time still matches the files
   (detects corruption/tampering between the build job and this check);
 * wheel ``METADATA``, sdist ``PKG-INFO`` and ``pyproject.toml`` agree on name/version;
+* the wheel packages the LICENSE file;
 * ``docs/releases/v<version>.md`` release notes exist for that version;
 * a combined deterministic manifest can be written and re-verified.
 
@@ -85,6 +86,11 @@ def _wheel_metadata(wheel: Path) -> dict[str, str]:
     return {"name": message["Name"], "version": message["Version"]}
 
 
+def _wheel_has_license(wheel: Path) -> bool:
+    with ZipFile(wheel) as archive:
+        return any(n.endswith(".dist-info/licenses/LICENSE") for n in archive.namelist())
+
+
 def _sdist_metadata(sdist: Path) -> dict[str, str]:
     with tarfile.open(sdist) as archive:
         member = next(m for m in archive.getmembers() if m.name.count("/") == 1
@@ -105,6 +111,9 @@ def check_metadata(dist: Path, repo: Path) -> tuple[list[str], str | None]:
         problems.append("no wheel found")
     if not sdists:
         problems.append("no sdist found")
+    for wheel in wheels:
+        if not _wheel_has_license(wheel):
+            problems.append(f"{wheel.name}: LICENSE file is not packaged")
     for path, reader in [*((w, _wheel_metadata) for w in wheels),
                          *((s, _sdist_metadata) for s in sdists)]:
         meta = reader(path)
